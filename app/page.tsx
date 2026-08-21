@@ -6,6 +6,7 @@ import { Navbar } from "@/components/ui/navbar";
 import { RegistrationForm } from "@/components/registration-form";
 import { CinematicFooter } from "@/components/ui/motion-footer";
 import { Phone, MapPin, Calendar, Users, Target, ArrowRight } from "lucide-react";
+import { SmoothScrolling } from "@/components/smooth-scrolling";
 import { useSettings } from "@/hooks/use-settings";
 
 export default function Home() {
@@ -57,6 +58,7 @@ export default function Home() {
   }, []);
 
   return (
+    <SmoothScrolling>
     <main ref={mainRef} className="bg-background text-foreground flex flex-col w-full relative overflow-x-hidden">
       <Navbar />
       {/* Hero Section - Native Sticky Pin */}
@@ -296,5 +298,6 @@ export default function Home() {
         </div>
       </section>
     </main>
+    </SmoothScrolling>
   );
 }
