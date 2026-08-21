@@ -86,11 +86,11 @@ const PrismaHero = () => {
               transition={{ delay: 0.1, duration: 0.8 }}
               className="inline-flex items-center gap-3 bg-white/10 backdrop-blur-md px-5 py-2 rounded-full border border-white/20 mb-6 shadow-xl"
             >
-              <Image 
-                src="/logo_smanju.png" 
-                alt="SMAN 7 Padang Logo" 
-                width={28} 
-                height={28} 
+              <Image
+                src="/logo_smanju.png"
+                alt="SMAN 7 Padang Logo"
+                width={28}
+                height={28}
                 className="rounded-full shadow-sm"
               />
               <span className="text-white/90 font-bold tracking-widest text-xs sm:text-sm uppercase">SMAN 7 Padang</span>

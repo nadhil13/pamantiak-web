@@ -45,18 +45,18 @@ export const Navbar = () => {
           {/* Desktop View & Mobile Header */}
           <div className="flex items-center justify-between px-6 py-3 md:py-4 md:gap-12 w-full">
             <button onClick={handleScrollToTop} className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity">
-              <Image 
-                src="/logo_smanju.png" 
-                alt="Logo SMAN 7 Padang" 
-                width={32} 
-                height={32} 
+              <Image
+                src="/logo_smanju.png"
+                alt="Logo SMAN 7 Padang"
+                width={32}
+                height={32}
                 className="w-8 h-8 rounded-full shadow-sm object-cover"
               />
               <span className="font-black text-sm tracking-widest text-slate-800 uppercase">
                 Pamantiak
               </span>
             </button>
-            
+
             {/* Desktop Links */}
             <div className="hidden md:flex items-center gap-8">
               {navItems.map((item) => (

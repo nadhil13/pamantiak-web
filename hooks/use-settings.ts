@@ -29,7 +29,7 @@ export interface AppSettings {
 }
 
 const defaultSettings: AppSettings = {
-  eventDate: "30 Agustus 2026",
+  eventDate: "05 - 06 September 2026",
   eventLocationName: "Swastamita, Alahan Panjang",
   eventLocationMapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.120532244054!2d100.76371449999999!3d-1.0715913000000001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e2b5100299c325d%3A0xdaa1bbc2769ba77e!2sSwastamita%20Coffee%20%26%20Eatery!5e0!3m2!1sid!2sid!4v1787215306861!5m2!1sid!2sid",
   eventPrice: 180000,
