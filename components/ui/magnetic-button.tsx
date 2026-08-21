@@ -1,0 +1,71 @@
+"use client";
+
+import React, { useEffect, useRef } from "react";
+import gsap from "gsap";
+
+interface MagneticButtonProps {
+  children: React.ReactNode;
+  className?: string;
+  onClick?: () => void;
+}
+
+export function MagneticButton({ children, className = "", onClick }: MagneticButtonProps) {
+  const buttonRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = buttonRef.current;
+    if (!element) return;
+
+    const ctx = gsap.context(() => {
+      const handleMouseMove = (e: MouseEvent) => {
+        const rect = element.getBoundingClientRect();
+        const h = rect.width / 2;
+        const w = rect.height / 2;
+        const x = e.clientX - rect.left - h;
+        const y = e.clientY - rect.top - w;
+
+        gsap.to(element, {
+          x: x * 0.4,
+          y: y * 0.4,
+          rotationX: -y * 0.15,
+          rotationY: x * 0.15,
+          scale: 1.05,
+          ease: "power2.out",
+          duration: 0.4,
+        });
+      };
+
+      const handleMouseLeave = () => {
+        gsap.to(element, {
+          x: 0,
+          y: 0,
+          rotationX: 0,
+          rotationY: 0,
+          scale: 1,
+          ease: "elastic.out(1, 0.3)",
+          duration: 1.2,
+        });
+      };
+
+      element.addEventListener("mousemove", handleMouseMove as any);
+      element.addEventListener("mouseleave", handleMouseLeave);
+
+      return () => {
+        element.removeEventListener("mousemove", handleMouseMove as any);
+        element.removeEventListener("mouseleave", handleMouseLeave);
+      };
+    }, element);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <div 
+      ref={buttonRef} 
+      className={`inline-block cursor-pointer ${className}`}
+      onClick={onClick}
+    >
+      {children}
+    </div>
+  );
+}
