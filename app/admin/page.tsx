@@ -4,8 +4,11 @@ import { useState, useEffect } from "react";
 import { collection, onSnapshot, doc, setDoc, Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useSettings, AppSettings } from "@/hooks/use-settings";
-import { Users, MapPin, Calendar, CheckCircle2, Image as ImageIcon, Search, LogOut, Plus, Trash2 } from "lucide-react";
+import { Users, MapPin, Calendar, CheckCircle2, Image as ImageIcon, Search, LogOut, Plus, Trash2, FileText, FileSpreadsheet } from "lucide-react";
 import gsap from "gsap";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import * as XLSX from "xlsx";
 
 interface Registration {
   id: string;
@@ -75,6 +78,129 @@ export default function AdminDashboard() {
       console.error("Error saving settings:", error);
       alert("Gagal menyimpan pengaturan.");
     }
+  };
+
+  const exportToPDF = () => {
+    const doc = new jsPDF('landscape');
+    
+    // Header styling
+    doc.setFontSize(18);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(14, 165, 233); // Sky-500
+    doc.text("LAPORAN DATA PESERTA PAMATIAK API VOL.1", 14, 20);
+    
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(100, 116, 139); // Slate-500
+    doc.text(`Tanggal Cetak: ${new Date().toLocaleString('id-ID')}`, 14, 28);
+    doc.text(`Total Pendaftar: ${registrations.length} Orang`, 14, 34);
+
+    const tableColumn = ["No", "Nama Lengkap", "Angkatan", "No WhatsApp", "Grup WA", "Instagram", "Waktu Daftar", "Link Bukti"];
+    const tableRows = registrations.map((reg, index) => {
+      let dateString = "-";
+      if (reg.createdAt) {
+        if (typeof reg.createdAt.toDate === 'function') {
+          dateString = reg.createdAt.toDate().toLocaleString('id-ID');
+        } else if (reg.createdAt.seconds) {
+          dateString = new Date(reg.createdAt.seconds * 1000).toLocaleString('id-ID');
+        } else {
+          dateString = new Date(reg.createdAt).toLocaleString('id-ID');
+        }
+      }
+      return [
+        (index + 1).toString(),
+        reg.fullName,
+        reg.angkatan,
+        reg.whatsappNumber,
+        reg.joinedWaGroup ? "Ya" : "Belum",
+        reg.followedInstagram ? "Ya" : "Belum",
+        dateString,
+        reg.proofImageUrl ? "Lihat Bukti" : "-"
+      ];
+    });
+
+    autoTable(doc, {
+      head: [tableColumn],
+      body: tableRows,
+      startY: 40,
+      theme: 'grid',
+      headStyles: { fillColor: [14, 165, 233], textColor: 255, fontStyle: 'bold' },
+      styles: { fontSize: 9, cellPadding: 3 },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
+      didParseCell: (data: any) => {
+        if (data.section === 'body' && data.column.index === 7) {
+          if (data.cell.raw !== "-") {
+            data.cell.styles.textColor = [14, 165, 233]; // Blue link color
+          }
+        }
+      },
+      didDrawCell: (data: any) => {
+        if (data.section === 'body' && data.column.index === 7) {
+          const reg = registrations[data.row.index];
+          if (reg && reg.proofImageUrl) {
+            doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: reg.proofImageUrl });
+          }
+        }
+      }
+    });
+
+    doc.save("Data_Peserta_Pamatiak.pdf");
+  };
+
+  const exportToExcel = () => {
+    const excelData = registrations.map((reg, index) => {
+      let dateString = "-";
+      if (reg.createdAt) {
+        if (typeof reg.createdAt.toDate === 'function') {
+          dateString = reg.createdAt.toDate().toLocaleString('id-ID');
+        } else if (reg.createdAt.seconds) {
+          dateString = new Date(reg.createdAt.seconds * 1000).toLocaleString('id-ID');
+        } else {
+          dateString = new Date(reg.createdAt).toLocaleString('id-ID');
+        }
+      }
+      return {
+        "No": index + 1,
+        "Nama Lengkap": reg.fullName,
+        "Angkatan": reg.angkatan,
+        "No WhatsApp": reg.whatsappNumber,
+        "Masuk Grup WA?": reg.joinedWaGroup ? "Ya" : "Belum",
+        "Follow IG?": reg.followedInstagram ? "Ya" : "Belum",
+        "Waktu Daftar": dateString,
+        "Link Bukti Transfer": reg.proofImageUrl ? "Lihat Bukti" : "-"
+      };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
+    
+    // Add clickable hyperlinks
+    excelData.forEach((row, i) => {
+      if (row["Link Bukti Transfer"] === "Lihat Bukti") {
+        const cellRef = XLSX.utils.encode_cell({ r: i + 1, c: 7 }); // 8th column
+        if (worksheet[cellRef]) {
+          worksheet[cellRef].l = { Target: registrations[i].proofImageUrl };
+        }
+      }
+    });
+    
+    // Auto-size columns
+    const maxWidths = excelData.reduce((acc, row) => {
+      Object.keys(row).forEach((key) => {
+        const value = String((row as any)[key]);
+        const width = Math.max(key.length, value.length);
+        acc[key] = Math.max(acc[key] || 0, width);
+      });
+      return acc;
+    }, {} as Record<string, number>);
+
+    worksheet['!cols'] = Object.keys(maxWidths).map(key => ({
+      wch: maxWidths[key] + 2 // Add padding
+    }));
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Data Peserta");
+    
+    XLSX.writeFile(workbook, "Data_Peserta_Pamatiak.xlsx");
   };
 
   const filteredRegs = registrations.filter(r => 
@@ -264,15 +390,23 @@ export default function AdminDashboard() {
             <h3 className="text-slate-900 font-black text-xl flex items-center gap-2">
               <Users size={24} className="text-sky-500" /> Data Peserta Masuk
             </h3>
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-sky-400" size={16} />
-              <input 
-                type="text" 
-                placeholder="Cari nama atau angkatan..." 
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-sky-50/50 border border-sky-100 rounded-xl text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none transition-all"
-              />
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+              <div className="relative w-full sm:w-64">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-sky-400" size={16} />
+                <input 
+                  type="text" 
+                  placeholder="Cari nama atau angkatan..." 
+                  value={searchTerm}
+                  onChange={e => setSearchTerm(e.target.value)}
+                  className="w-full pl-9 pr-4 py-2 bg-sky-50/50 border border-sky-100 rounded-xl text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none transition-all"
+                />
+              </div>
+              <button onClick={exportToPDF} className="flex items-center justify-center gap-2 px-4 py-2 bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-500 hover:text-white hover:border-rose-500 rounded-xl font-bold text-sm transition-all shadow-sm w-full sm:w-auto">
+                <FileText size={16} /> PDF
+              </button>
+              <button onClick={exportToExcel} className="flex items-center justify-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-600 border border-emerald-100 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 rounded-xl font-bold text-sm transition-all shadow-sm w-full sm:w-auto">
+                <FileSpreadsheet size={16} /> Excel
+              </button>
             </div>
           </div>
           
