@@ -1,12 +1,22 @@
-Copyright (c) 2024 Panitia Pamatiak API VOL.1
+Copyright (c) 2026 PAMATIAK API VOL.1 committee. All rights reserved.
 
-All Rights Reserved.
+This software and its source code were made for the PAMATIAK API VOL.1
+registration system. The code is visible on GitHub for transparency and
+hosting only. It is not open source.
 
-This software and its source code are strictly for the exclusive use of the PAMATIAK API VOL.1 registration system. 
+Without prior written permission you may not:
 
-You are NOT permitted to:
-1. Copy, modify, or distribute this code, in whole or in part, for commercial or public use.
-2. Reuse the specific UI design, architecture, or assets (including logos and images) for other projects without explicit permission from the developers or the committee.
-3. Attempt to exploit, reverse engineer, or misuse the system endpoints and its linked databases (Firebase & Cloudinary).
+1. copy, modify or distribute this code, in whole or in part, for commercial
+   or public use;
+2. reuse the interface design, architecture or assets, including logos and
+   images, in another project;
+3. exploit or misuse the system, its endpoints or its connected services
+   (Firebase and Cloudinary).
 
-The code is made visible on GitHub purely for transparency and hosting purposes (Vercel deployment). It does not grant any open-source usage rights.
+Rights that GitHub's Terms of Service give to other GitHub users are not
+affected. Third-party components remain under their own licences.
+
+The software is provided "as is", without warranty of any kind, express or
+implied.
+
+Permission requests: nadhilarsy@gmail.com

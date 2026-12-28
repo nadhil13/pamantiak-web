@@ -1,22 +1,23 @@
 # Security Policy
 
-## Supported Versions
+## Supported version
 
-Currently, only the main branch (latest version) is supported with security updates.
+Only the latest commit on the `main` branch is supported.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| Main    | :white_check_mark: |
+## Reporting a vulnerability
 
-## Reporting a Vulnerability
+Please do not open a public issue for a security problem. Email [nadhilarsy@gmail.com](mailto:nadhilarsy@gmail.com) with the subject `Security: Pamantiak Web` and include:
 
-Kami sangat menjaga keamanan dan privasi (Security & Privacy) dari sistem pendaftaran PAMATIAK API VOL.1.
-Data pendaftar (nama, kontak, bukti screenshot) dilindungi sepenuhnya melalui integrasi keamanan Firebase (Firestore) dan Cloudinary, serta akses Admin yang diproteksi menggunakan PIN.
+- what the problem is and which file, page or endpoint it affects
+- the steps to reproduce it
+- what an attacker could do with it
 
-Jika Anda menemukan celah keamanan (vulnerability) pada kode atau sistem ini, **mohon untuk tidak mempublikasikannya secara terbuka (public issue)** agar tidak disalahgunakan.
+Do not open, copy or change other people's data while testing. Use your own local copy where you can.
 
-Silakan laporkan celah keamanan yang Anda temukan secara privat dengan cara:
-1. Menghubungi pihak Developer / Admin secara langsung.
-2. Atau melalui email / kontak resmi kepanitiaan PAMATIAK.
+## In scope
 
-Setiap laporan yang masuk akan segera kami tindaklanjuti untuk memastikan data para pendaftar dan alumni tetap aman.
+Problems in this repository, such as access to attendee data without an admin account, a gap in `firestore.rules`, or a way to change event settings without permission.
+
+## How access works
+
+Attendee names, WhatsApp numbers and proof links can be read only by accounts listed in the `admins` collection. The rules are in [`firestore.rules`](firestore.rules) and must be published to the Firebase project to take effect.
