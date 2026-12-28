@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // An admin is a signed-in user whose uid has a document in /admins.
+    // Those documents are created by hand in the Firebase console only.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function validRegistration(d) {
+      return d.keys().hasOnly(['fullName', 'angkatan', 'whatsappNumber', 'proofImageUrl',
+                               'joinedWaGroup', 'followedInstagram', 'createdAt'])
+        && d.fullName is string && d.fullName.size() >= 3 && d.fullName.size() <= 120
+        && d.angkatan in ['23', '24', '25', '26']
+        && d.whatsappNumber is string && d.whatsappNumber.size() <= 20
+        && d.proofImageUrl is string && d.proofImageUrl.matches('https://res[.]cloudinary[.]com/.*')
+        && d.joinedWaGroup == true
+        && d.followedInstagram == true
+        && d.createdAt == request.time;
+    }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // Anyone can register. Only admins can read the attendee data.
+    match /registrations/{id} {
+      allow create: if validRegistration(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Event details shown on the public page.
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { collection, onSnapshot, doc, setDoc, Timestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { signOut } from "firebase/auth";
+import { collection, onSnapshot, doc, setDoc } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
 import { useSettings, AppSettings } from "@/hooks/use-settings";
 import { Users, MapPin, Calendar, CheckCircle2, Image as ImageIcon, Search, LogOut, Plus, Trash2, FileText, FileSpreadsheet } from "lucide-react";
 import gsap from "gsap";
@@ -43,6 +44,9 @@ export default function AdminDashboard() {
       })) as Registration[];
       setRegistrations(data);
       setLoadingRegs(false);
+    }, (error) => {
+      console.error("Error fetching registrations:", error);
+      setLoadingRegs(false);
     });
     
     // GSAP Entry Animation
@@ -63,10 +67,7 @@ export default function AdminDashboard() {
     };
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("adminAuth");
-    window.location.reload();
-  };
+  const handleLogout = () => signOut(auth);
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
